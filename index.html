@@ -1,1005 +1,240 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>aiXis Studio - Wiretap and local-first software</title>
-  <meta name="description" content="aiXis Studio builds privacy-first software. Wiretap is the open-source firewall that knows whether you were there when data left.">
-  <meta name="theme-color" content="#050816">
-  <meta property="og:title" content="aiXis Studio - Wiretap">
-  <meta property="og:description" content="The firewall that knows whether you were there when data left.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://aixisstudio.github.io/">
-  <meta property="og:image" content="https://raw.githubusercontent.com/aixisstudio/Wiretap/main/icon.png">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050716'/%3E%3Cpath d='M14 42 26 16h6l12 26h-7l-3-7H24l-3 7h-7zm13-13h4l-2-6-2 6z' fill='%2367e8f9'/%3E%3C/svg%3E">
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #030712;
-      --bg-soft: #07111f;
-      --panel: rgba(10, 20, 38, 0.74);
-      --panel-strong: rgba(15, 27, 49, 0.94);
-      --line: rgba(148, 163, 184, 0.18);
-      --line-strong: rgba(103, 232, 249, 0.34);
-      --text: #e5edf7;
-      --muted: #91a4ba;
-      --dim: #5f728a;
-      --cyan: #67e8f9;
-      --blue: #60a5fa;
-      --violet: #a78bfa;
-      --green: #34d399;
-      --amber: #fbbf24;
-      --shadow: 0 28px 90px rgba(0, 0, 0, 0.5);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      min-width: 320px;
-      margin: 0;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 78% 8%, rgba(103, 232, 249, 0.16), transparent 28rem),
-        radial-gradient(circle at 14% 22%, rgba(167, 139, 250, 0.16), transparent 30rem),
-        radial-gradient(circle at 48% 92%, rgba(52, 211, 153, 0.1), transparent 32rem),
-        linear-gradient(180deg, #030712 0%, #06111f 48%, #030712 100%);
-      overflow-x: hidden;
-    }
-
-    body::before {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      content: "";
-      background-image:
-        linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-      background-size: 72px 72px;
-      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), transparent 82%);
-    }
-
-    body::after {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      content: "";
-      background:
-        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.16) 0 1px, transparent 1.5px),
-        radial-gradient(circle at 72% 12%, rgba(255, 255, 255, 0.14) 0 1px, transparent 1.5px),
-        radial-gradient(circle at 88% 42%, rgba(255, 255, 255, 0.1) 0 1px, transparent 1.5px),
-        radial-gradient(circle at 32% 70%, rgba(255, 255, 255, 0.1) 0 1px, transparent 1.5px);
-      background-size: 320px 320px, 420px 420px, 380px 380px, 460px 460px;
-      opacity: 0.55;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    a:focus-visible,
-    button:focus-visible {
-      outline: 2px solid var(--cyan);
-      outline-offset: 4px;
-    }
-
-    .shell {
-      width: min(1180px, calc(100% - 40px));
-      margin: 0 auto;
-    }
-
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-      background: rgba(3, 7, 18, 0.78);
-      backdrop-filter: blur(18px);
-    }
-
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 72px;
-      gap: 24px;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      font-weight: 760;
-      letter-spacing: -0.03em;
-    }
-
-    .brand-mark {
-      display: grid;
-      width: 38px;
-      height: 38px;
-      place-items: center;
-      border: 1px solid rgba(103, 232, 249, 0.5);
-      border-radius: 13px;
-      color: #03111d;
-      background: linear-gradient(135deg, var(--cyan), var(--violet));
-      box-shadow: 0 0 28px rgba(103, 232, 249, 0.3);
-      font-size: 0.82rem;
-      font-weight: 900;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .nav-links a {
-      padding: 10px 12px;
-      border-radius: 999px;
-      transition: color 160ms ease, background 160ms ease;
-    }
-
-    .nav-links a:hover {
-      color: var(--text);
-      background: rgba(148, 163, 184, 0.1);
-    }
-
-    .nav-cta {
-      padding: 10px 15px;
-      border: 1px solid rgba(103, 232, 249, 0.32);
-      border-radius: 999px;
-      color: var(--cyan);
-      background: rgba(103, 232, 249, 0.08);
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 0.92fr) minmax(360px, 1.08fr);
-      align-items: center;
-      min-height: calc(100vh - 72px);
-      padding: 72px 0 86px;
-      gap: 54px;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      margin: 0 0 18px;
-      padding: 7px 11px;
-      border: 1px solid rgba(103, 232, 249, 0.24);
-      border-radius: 999px;
-      color: var(--cyan);
-      background: rgba(103, 232, 249, 0.07);
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-
-    h1,
-    h2,
-    h3,
-    p {
-      margin-top: 0;
-    }
-
-    .hero h1 {
-      max-width: 720px;
-      margin-bottom: 24px;
-      font-size: clamp(3.35rem, 7vw, 6.9rem);
-      line-height: 0.9;
-      letter-spacing: -0.082em;
-    }
-
-    .hero h1 span {
-      color: transparent;
-      background: linear-gradient(100deg, var(--cyan), var(--blue) 48%, var(--violet));
-      -webkit-background-clip: text;
-      background-clip: text;
-    }
-
-    .lede {
-      max-width: 650px;
-      color: var(--muted);
-      font-size: clamp(1.05rem, 1.8vw, 1.26rem);
-      line-height: 1.72;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      margin-top: 34px;
-      gap: 14px;
-    }
-
-    .button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 48px;
-      padding: 0 20px;
-      border-radius: 14px;
-      font-weight: 800;
-      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
-    }
-
-    .button:hover {
-      transform: translateY(-2px);
-    }
-
-    .button-primary {
-      color: #02121d;
-      background: linear-gradient(135deg, var(--cyan), var(--blue));
-      box-shadow: 0 16px 44px rgba(96, 165, 250, 0.26);
-    }
-
-    .button-secondary {
-      border: 1px solid var(--line);
-      color: var(--text);
-      background: rgba(148, 163, 184, 0.08);
-    }
-
-    .proof-row {
-      display: flex;
-      flex-wrap: wrap;
-      margin-top: 34px;
-      padding: 0;
-      gap: 10px;
-      list-style: none;
-    }
-
-    .proof-row li {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 12px;
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 999px;
-      color: var(--muted);
-      background: rgba(7, 17, 31, 0.55);
-      font-size: 0.9rem;
-    }
-
-    .proof-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--green);
-      box-shadow: 0 0 16px rgba(52, 211, 153, 0.72);
-    }
-
-    .wiretap-card {
-      position: relative;
-      overflow: hidden;
-      border: 1px solid rgba(103, 232, 249, 0.22);
-      border-radius: 34px;
-      background:
-        linear-gradient(145deg, rgba(103, 232, 249, 0.1), transparent 34%),
-        linear-gradient(180deg, rgba(15, 27, 49, 0.94), rgba(4, 10, 22, 0.9));
-      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    .wiretap-card::before {
-      position: absolute;
-      inset: -1px;
-      pointer-events: none;
-      content: "";
-      background: radial-gradient(circle at 72% 20%, rgba(103, 232, 249, 0.22), transparent 20rem);
-    }
-
-    .card-content {
-      position: relative;
-      padding: clamp(26px, 4vw, 42px);
-    }
-
-    .card-kicker {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 26px;
-      color: var(--muted);
-      font-size: 0.82rem;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 10px;
-      border: 1px solid rgba(52, 211, 153, 0.24);
-      border-radius: 999px;
-      color: var(--green);
-      background: rgba(52, 211, 153, 0.07);
-      letter-spacing: 0.02em;
-      text-transform: none;
-    }
-
-    .pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--green);
-      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6);
-      animation: pulse 2.2s infinite;
-    }
-
-    .wiretap-card h2 {
-      margin-bottom: 10px;
-      font-size: clamp(2.4rem, 5vw, 4.4rem);
-      line-height: 0.95;
-      letter-spacing: -0.066em;
-    }
-
-    .wiretap-tagline {
-      max-width: 560px;
-      color: #c4d4e8;
-      font-size: clamp(1.12rem, 2vw, 1.45rem);
-      line-height: 1.5;
-    }
-
-    .network-panel {
-      position: relative;
-      overflow: hidden;
-      margin: 30px 0;
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 24px;
-      background:
-        radial-gradient(circle at 50% 52%, rgba(96, 165, 250, 0.22), transparent 11rem),
-        linear-gradient(180deg, rgba(2, 8, 19, 0.1), rgba(2, 8, 19, 0.72));
-    }
-
-    .network-panel svg {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-
-    .orbit {
-      transform-origin: 300px 150px;
-      animation: rotate 18s linear infinite;
-    }
-
-    .orbit-reverse {
-      transform-origin: 300px 150px;
-      animation: rotateReverse 26s linear infinite;
-    }
-
-    .scanline {
-      animation: scan 4.8s ease-in-out infinite;
-    }
-
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .feature {
-      padding: 14px;
-      border: 1px solid rgba(148, 163, 184, 0.13);
-      border-radius: 16px;
-      background: rgba(148, 163, 184, 0.06);
-    }
-
-    .feature strong {
-      display: block;
-      margin-bottom: 5px;
-      font-size: 0.94rem;
-    }
-
-    .feature span {
-      color: var(--muted);
-      font-size: 0.86rem;
-      line-height: 1.45;
-    }
-
-    .stat-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      margin-top: 22px;
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
-      padding-top: 20px;
-      gap: 12px;
-    }
-
-    .stat strong {
-      display: block;
-      color: var(--cyan);
-      font-size: clamp(1.35rem, 2.8vw, 2rem);
-      letter-spacing: -0.04em;
-    }
-
-    .stat span {
-      color: var(--dim);
-      font-size: 0.82rem;
-    }
-
-    .section {
-      padding: 94px 0;
-      border-top: 1px solid rgba(148, 163, 184, 0.1);
-    }
-
-    .section-heading {
-      display: grid;
-      grid-template-columns: 0.8fr 1fr;
-      align-items: end;
-      margin-bottom: 42px;
-      gap: 24px;
-    }
-
-    .section-heading h2 {
-      margin-bottom: 0;
-      font-size: clamp(2.15rem, 4vw, 3.7rem);
-      line-height: 0.98;
-      letter-spacing: -0.06em;
-    }
-
-    .section-heading p {
-      margin-bottom: 0;
-      color: var(--muted);
-      line-height: 1.7;
-    }
-
-    .project-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 16px;
-    }
-
-    .project-card {
-      position: relative;
-      grid-column: span 2;
-      min-height: 260px;
-      padding: 24px;
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 24px;
-      background: var(--panel);
-      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
-    }
-
-    .project-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(103, 232, 249, 0.3);
-      background: var(--panel-strong);
-    }
-
-    .project-card.wide {
-      grid-column: span 3;
-    }
-
-    .project-index {
-      display: inline-flex;
-      margin-bottom: 28px;
-      color: var(--cyan);
-      font-size: 0.78rem;
-      font-weight: 900;
-      letter-spacing: 0.14em;
-    }
-
-    .project-card h3 {
-      margin-bottom: 10px;
-      font-size: 1.25rem;
-      letter-spacing: -0.025em;
-    }
-
-    .project-card p {
-      color: var(--muted);
-      font-size: 0.94rem;
-      line-height: 1.62;
-    }
-
-    .project-links {
-      display: flex;
-      flex-wrap: wrap;
-      margin-top: 18px;
-      padding: 0;
-      gap: 8px;
-      list-style: none;
-    }
-
-    .project-links a {
-      display: inline-flex;
-      padding: 7px 10px;
-      border: 1px solid rgba(148, 163, 184, 0.13);
-      border-radius: 999px;
-      color: #bfd0e4;
-      background: rgba(2, 8, 19, 0.38);
-      font-size: 0.8rem;
-      transition: color 160ms ease, border-color 160ms ease;
-    }
-
-    .project-links a:hover {
-      border-color: rgba(103, 232, 249, 0.38);
-      color: var(--cyan);
-    }
-
-    .principles {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-
-    .principle {
-      padding: 24px;
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 24px;
-      background: rgba(7, 17, 31, 0.55);
-    }
-
-    .principle .icon {
-      display: grid;
-      width: 42px;
-      height: 42px;
-      margin-bottom: 22px;
-      place-items: center;
-      border: 1px solid rgba(103, 232, 249, 0.25);
-      border-radius: 14px;
-      color: var(--cyan);
-      background: rgba(103, 232, 249, 0.07);
-    }
-
-    .principle h3 {
-      margin-bottom: 8px;
-    }
-
-    .principle p {
-      margin-bottom: 0;
-      color: var(--muted);
-      line-height: 1.65;
-    }
-
-    .cta {
-      position: relative;
-      overflow: hidden;
-      padding: clamp(34px, 6vw, 62px);
-      border: 1px solid rgba(103, 232, 249, 0.2);
-      border-radius: 32px;
-      background:
-        radial-gradient(circle at 84% 20%, rgba(103, 232, 249, 0.18), transparent 22rem),
-        linear-gradient(135deg, rgba(15, 27, 49, 0.98), rgba(5, 11, 24, 0.94));
-      box-shadow: var(--shadow);
-    }
-
-    .cta-grid {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      gap: 28px;
-    }
-
-    .cta h2 {
-      margin-bottom: 12px;
-      font-size: clamp(2rem, 4vw, 3.3rem);
-      letter-spacing: -0.055em;
-      line-height: 1;
-    }
-
-    .cta p {
-      max-width: 720px;
-      margin-bottom: 0;
-      color: var(--muted);
-      line-height: 1.7;
-    }
-
-    footer {
-      border-top: 1px solid rgba(148, 163, 184, 0.1);
-      padding: 34px 0 42px;
-      color: var(--dim);
-    }
-
-    .footer-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      font-size: 0.9rem;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 16px;
-    }
-
-    .footer-links a:hover {
-      color: var(--cyan);
-    }
-
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.56); }
-      70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
-    }
-
-    @keyframes rotate {
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes rotateReverse {
-      to { transform: rotate(-360deg); }
-    }
-
-    @keyframes scan {
-      0%, 100% { transform: translateX(-90px); opacity: 0; }
-      18%, 76% { opacity: 1; }
-      50% { transform: translateX(90px); }
-    }
-
-    @media (max-width: 980px) {
-      .hero,
-      .section-heading,
-      .cta-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .hero {
-        min-height: auto;
-        padding-top: 58px;
-      }
-
-      .project-card,
-      .project-card.wide {
-        grid-column: span 3;
-      }
-
-      .principles {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 720px) {
-      .shell {
-        width: min(100% - 28px, 1180px);
-      }
-
-      .nav-links {
-        display: none;
-      }
-
-      .hero h1 {
-        font-size: clamp(3rem, 18vw, 4.6rem);
-      }
-
-      .feature-grid,
-      .stat-row {
-        grid-template-columns: 1fr;
-      }
-
-      .project-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .project-card,
-      .project-card.wide {
-        grid-column: auto;
-      }
-
-      .footer-inner {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>aiXis Studio - software that watches what leaves your machine</title>
+<meta name="description" content="aiXis Studio: the independent software studio behind Wiretap, the open-source firewall that knows whether you were there when data left. Privacy-first tools, deep resources, real artifacts.">
+<link rel="icon" href="https://raw.githubusercontent.com/aixisstudio/Wiretap/main/icon.png">
+<style>
+  :root {
+    --bg: #050608; --panel: #0b0e12; --line: #1a2230; --text: #c9d4e3;
+    --dim: #5b6b82; --accent: #3ea97c; --accent-glow: rgba(62,169,124,.35);
+    --red: #e05555; --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", Inter, sans-serif;
+    line-height: 1.6; overflow-x: hidden;
+  }
+  #net { position: fixed; inset: 0; z-index: 0; opacity: .55; }
+  .veil { position: fixed; inset: 0; z-index: 1;
+    background: radial-gradient(ellipse at 50% 35%, transparent 0%, rgba(5,6,8,.82) 75%);
+    pointer-events: none; }
+  main { position: relative; z-index: 2; max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; }
+  .brand { font-family: var(--mono); font-size: 15px; letter-spacing: .12em; color: var(--text); text-decoration: none; }
+  .brand b { color: var(--accent); }
+  nav .links a { color: var(--dim); text-decoration: none; margin-left: 22px; font-size: 14px; transition: color .2s; }
+  nav .links a:hover { color: var(--text); }
+
+  header { padding: 90px 0 70px; max-width: 800px; }
+  .kicker { font-family: var(--mono); color: var(--accent); font-size: 13px; letter-spacing: .2em; text-transform: uppercase; }
+  h1 { font-size: clamp(34px, 5.4vw, 58px); line-height: 1.12; font-weight: 700; color: #eef3fa; margin: 18px 0 20px; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .sub { font-size: 18px; color: var(--dim); max-width: 640px; }
+  .cta-row { margin-top: 34px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn { font-family: var(--mono); font-size: 14px; padding: 12px 22px; border-radius: 6px; text-decoration: none; transition: all .2s; }
+  .btn-primary { background: var(--accent); color: #04120b; font-weight: 600; box-shadow: 0 0 24px var(--accent-glow); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 32px var(--accent-glow); }
+  .btn-ghost { border: 1px solid var(--line); color: var(--text); }
+  .btn-ghost:hover { border-color: var(--accent); }
+
+  .stats { display: flex; gap: 34px; flex-wrap: wrap; margin-top: 52px; font-family: var(--mono); }
+  .stat .num { font-size: 26px; color: #eef3fa; font-weight: 600; }
+  .stat .lbl { font-size: 12px; color: var(--dim); letter-spacing: .08em; text-transform: uppercase; }
+
+  section { padding: 64px 0; }
+  h2 { font-size: 26px; color: #eef3fa; margin-bottom: 8px; letter-spacing: -.01em; }
+  .sec-sub { color: var(--dim); margin-bottom: 34px; max-width: 620px; }
+
+  .question { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 8px; padding: 26px 30px; font-size: 19px; color: #e6edf6; margin: 34px 0; }
+  .question .q-dim { color: var(--dim); font-size: 15px; display: block; margin-top: 8px; }
+
+  .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 26px; }
+  .feat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; }
+  .feat .t { font-family: var(--mono); font-size: 13px; color: var(--accent); margin-bottom: 6px; }
+  .feat .d { font-size: 14px; color: var(--dim); }
+
+  .intent-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .intent { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 20px 22px; text-decoration: none; transition: all .2s; }
+  .intent:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .intent .want { color: #e6edf6; font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+  .intent .where { color: var(--dim); font-size: 13px; font-family: var(--mono); }
+
+  .diff-list { list-style: none; margin-top: 10px; }
+  .diff-list li { padding: 14px 0 14px 30px; border-bottom: 1px solid var(--line); position: relative; font-size: 15px; }
+  .diff-list li::before { content: "»"; position: absolute; left: 4px; color: var(--accent); font-family: var(--mono); }
+  .diff-list b { color: #e6edf6; }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0 60px; margin-top: 40px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; color: var(--dim); font-size: 14px; }
+  footer a { color: var(--dim); text-decoration: none; margin-right: 18px; }
+  footer a:hover { color: var(--accent); }
+  .mono { font-family: var(--mono); }
+</style>
 </head>
 <body>
-  <header class="nav">
-    <div class="shell nav-inner">
-      <a class="brand" href="#top" aria-label="aiXis Studio home">
-        <span class="brand-mark" aria-hidden="true">AX</span>
-        <span>aiXis Studio</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#wiretap">Wiretap</a>
-        <a href="#projects">Projects</a>
-        <a href="#studio">Studio</a>
-      </nav>
-      <a class="nav-cta" href="https://github.com/aixisstudio">GitHub</a>
+<canvas id="net"></canvas>
+<div class="veil"></div>
+<main>
+  <nav>
+    <a class="brand" href="#">aixis<b>_</b>studio</a>
+    <div class="links">
+      <a href="https://github.com/aixisstudio/Wiretap">Wiretap</a>
+      <a href="#ecosystem">Ecosystem</a>
+      <a href="https://www.aixis.fr">aixis.fr</a>
+    </div>
+  </nav>
+
+  <header>
+    <div class="kicker">Independent software studio</div>
+    <h1>Every firewall asks what left the machine.<br>Ours asks <em>whether you were there when it did.</em></h1>
+    <p class="sub">We build privacy-first, local-first software - and we give away deep resources: real artifacts, honest comparisons, working code. No link graveyards.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/aixisstudio/Wiretap">Wiretap on GitHub</a>
+      <a class="btn btn-ghost" href="#ecosystem">Explore the ecosystem</a>
+    </div>
+    <div class="stats" id="stats">
+      <div class="stat"><div class="num" id="s-stars">-</div><div class="lbl">GitHub stars</div></div>
+      <div class="stat"><div class="num" id="s-repos">-</div><div class="lbl">Open-source repos</div></div>
+      <div class="stat"><div class="num">423</div><div class="lbl">Tests green x3 OS</div></div>
+      <div class="stat"><div class="num">0</div><div class="lbl">Bytes of telemetry</div></div>
     </div>
   </header>
 
-  <main id="top">
-    <section class="shell hero" id="wiretap" aria-labelledby="hero-title">
-      <div>
-        <p class="eyebrow">Independent software studio</p>
-        <h1 id="hero-title">Know what leaves <span>your machine.</span></h1>
-        <p class="lede">
-          aiXis Studio builds privacy-first software, SaaS products and AI agents.
-          Its flagship open-source project is Wiretap: a local-first firewall and
-          network observability system built to answer the question most tools miss.
-          Was a human actually present when the data left?
-        </p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="https://github.com/aixisstudio/Wiretap">Explore Wiretap</a>
-          <a class="button button-secondary" href="https://github.com/aixisstudio/Wiretap/releases/tag/v1.9.0">Download v1.9.0</a>
-        </div>
-        <ul class="proof-row" aria-label="Wiretap facts">
-          <li><span class="proof-dot" aria-hidden="true"></span>850+ GitHub stars</li>
-          <li><span class="proof-dot" aria-hidden="true"></span>local-first by design</li>
-          <li><span class="proof-dot" aria-hidden="true"></span>macOS, Windows and Linux</li>
-        </ul>
-      </div>
+  <section>
+    <h2>Wiretap</h2>
+    <p class="sec-sub">The open-source firewall that correlates exfiltration with your physical presence. Local-first, zero telemetry, AGPL-3.0.</p>
+    <div class="question">
+      Your machine talks while you sleep. Wiretap knows the difference between sync and theft.
+      <span class="q-dim">Presence-correlated exfiltration detection. Tamper-evident forensic chain. Kill-chain autoresponse.</span>
+    </div>
+    <div class="feat-grid">
+      <div class="feat"><div class="t">presence-correlation</div><div class="d">Exfiltration weighted by whether you were physically at the machine when data left.</div></div>
+      <div class="feat"><div class="t">flow-dna</div><div class="d">Behavioral fingerprints of every connection - timing, size, rhythm.</div></div>
+      <div class="feat"><div class="t">blast-radius</div><div class="d">When something bad runs, see everything it touched.</div></div>
+      <div class="feat"><div class="t">time-travel</div><div class="d">Diff your machine's network behavior across time.</div></div>
+      <div class="feat"><div class="t">forensic-chain</div><div class="d">Tamper-evident evidence, court-grade chain of custody.</div></div>
+      <div class="feat"><div class="t">/ask</div><div class="d">Natural language queries against your own network history.</div></div>
+    </div>
+  </section>
 
-      <article class="wiretap-card" aria-label="Wiretap feature summary">
-        <div class="card-content">
-          <div class="card-kicker">
-            <span>Flagship open source</span>
-            <span class="live-pill"><span class="pulse" aria-hidden="true"></span>live outbound awareness</span>
-          </div>
-          <h2>Wiretap</h2>
-          <p class="wiretap-tagline">
-            The firewall that knows whether you were there when data left.
-          </p>
+  <section id="ecosystem">
+    <h2>Start with what you want</h2>
+    <p class="sec-sub">40+ open-source resources. Organized by your intent, not our folder structure.</p>
+    <div class="intent-grid">
+      <a class="intent" href="https://github.com/aixisstudio/free-security-tools"><div class="want">Secure my machine</div><div class="where">free-security-tools · awesome-network-security</div></a>
+      <a class="intent" href="https://github.com/aixisstudio/ai-coding-rules"><div class="want">Copy-paste working AI configs</div><div class="where">ai-coding-rules · claude-skills · system-prompts</div></a>
+      <a class="intent" href="https://github.com/aixisstudio/machine-learning-roadmap"><div class="want">Learn ML with a real roadmap</div><div class="where">machine-learning-roadmap · dev-resources</div></a>
+      <a class="intent" href="https://github.com/aixisstudio/awesome-local-llm"><div class="want">Run LLMs privately</div><div class="where">awesome-local-llm · rag-resources</div></a>
+      <a class="intent" href="https://github.com/aixisstudio/awesome-ai-tools"><div class="want">AI tools with honest pricing</div><div class="where">awesome-ai-tools · ai-coding-tools</div></a>
+      <a class="intent" href="https://github.com/aixisstudio/linux-commands"><div class="want">Look up a command in 10 seconds</div><div class="where">linux-commands · coding-cheatsheets</div></a>
+      <a class="intent" href="https://github.com/aixisstudio/first-pull-request"><div class="want">Make my first contribution</div><div class="where">first-pull-request · open-source-guide</div></a>
+      <a class="intent" href="https://github.com/aixisstudio/github-profile-templates"><div class="want">Make my profile stand out</div><div class="where">github-profile-templates · animated-readme</div></a>
+    </div>
+  </section>
 
-          <div class="network-panel" aria-hidden="true">
-            <svg viewBox="0 0 600 300" role="img">
-              <defs>
-                <linearGradient id="lineGlow" x1="0" x2="1" y1="0" y2="1">
-                  <stop offset="0" stop-color="#67e8f9" stop-opacity="0.9"/>
-                  <stop offset="1" stop-color="#a78bfa" stop-opacity="0.65"/>
-                </linearGradient>
-                <radialGradient id="nodeGlow">
-                  <stop offset="0" stop-color="#67e8f9"/>
-                  <stop offset="1" stop-color="#60a5fa" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
-              <rect x="0" y="0" width="600" height="300" fill="transparent"/>
-              <g opacity="0.2" stroke="#94a3b8" stroke-width="1">
-                <path d="M70 245 C150 125 250 92 530 74"/>
-                <path d="M76 76 C174 155 290 192 526 226"/>
-                <path d="M116 266 C224 174 352 132 500 40"/>
-              </g>
-              <g class="orbit" fill="none" stroke="url(#lineGlow)" stroke-width="1.4">
-                <ellipse cx="300" cy="150" rx="180" ry="58"/>
-                <ellipse cx="300" cy="150" rx="116" ry="38" opacity="0.62"/>
-              </g>
-              <g class="orbit-reverse" fill="none" stroke="#67e8f9" stroke-width="1" opacity="0.42">
-                <ellipse cx="300" cy="150" rx="210" ry="82" transform="rotate(-18 300 150)"/>
-              </g>
-              <g class="scanline">
-                <rect x="286" y="24" width="5" height="252" rx="2.5" fill="#67e8f9" opacity="0.18"/>
-              </g>
-              <g stroke="#67e8f9" stroke-width="1.4" opacity="0.86">
-                <line x1="300" y1="150" x2="116" y2="78"/>
-                <line x1="300" y1="150" x2="492" y2="72"/>
-                <line x1="300" y1="150" x2="520" y2="224"/>
-                <line x1="300" y1="150" x2="96" y2="236"/>
-              </g>
-              <g>
-                <circle cx="300" cy="150" r="42" fill="url(#nodeGlow)" opacity="0.34"/>
-                <circle cx="300" cy="150" r="13" fill="#67e8f9"/>
-                <circle cx="116" cy="78" r="7" fill="#a78bfa"/>
-                <circle cx="492" cy="72" r="8" fill="#34d399"/>
-                <circle cx="520" cy="224" r="7" fill="#60a5fa"/>
-                <circle cx="96" cy="236" r="8" fill="#fbbf24"/>
-              </g>
-              <g fill="#e5edf7" font-family="monospace" font-size="11" opacity="0.86">
-                <text x="42" y="38">presence: active</text>
-                <text x="448" y="274">flow dna: correlated</text>
-                <text x="38" y="278">exfil chain: visible</text>
-              </g>
-            </svg>
-          </div>
-
-          <div class="feature-grid">
-            <div class="feature">
-              <strong>Presence correlation</strong>
-              <span>Connects outbound events with keyboard, session and human activity evidence.</span>
-            </div>
-            <div class="feature">
-              <strong>Flow DNA</strong>
-              <span>Profiles per-process network behavior instead of treating every connection alike.</span>
-            </div>
-            <div class="feature">
-              <strong>Kill-chain view</strong>
-              <span>Correlates small signals into an understandable exfiltration sequence.</span>
-            </div>
-            <div class="feature">
-              <strong>Tamper-evident records</strong>
-              <span>Preserves local forensic evidence without sending your traffic to a cloud.</span>
-            </div>
-          </div>
-
-          <div class="stat-row" aria-label="Project statistics">
-            <div class="stat"><strong>850+</strong><span>GitHub stars</span></div>
-            <div class="stat"><strong>AGPL</strong><span>open source</span></div>
-            <div class="stat"><strong>0</strong><span>traffic telemetry</span></div>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <section class="section" id="projects">
-      <div class="shell">
-        <div class="section-heading">
-          <h2>Open-source atlas.</h2>
-          <p>
-            Wiretap leads the studio's public work. Around it, aiXis maintains
-            focused collections for security, local AI, developer learning,
-            community onboarding and GitHub craft.
-          </p>
-        </div>
-
-        <div class="project-grid">
-          <article class="project-card wide">
-            <span class="project-index">01 / SECURITY</span>
-            <h3>Security and privacy</h3>
-            <p>
-              Curated defensive security resources for people who want practical
-              firewalls, network diagnostics, OSINT and investigation tooling.
-            </p>
-            <ul class="project-links">
-              <li><a href="https://github.com/aixisstudio/awesome-network-security">awesome-network-security</a></li>
-              <li><a href="https://github.com/aixisstudio/free-security-tools">free-security-tools</a></li>
-              <li><a href="https://github.com/aixisstudio/network-tools-list">network-tools-list</a></li>
-              <li><a href="https://github.com/aixisstudio/osint-tools-list">osint-tools-list</a></li>
-            </ul>
-          </article>
-
-          <article class="project-card wide">
-            <span class="project-index">02 / AI SYSTEMS</span>
-            <h3>AI agents and local LLMs</h3>
-            <p>
-              Agent frameworks, local model resources, MCP servers, reusable
-              Claude skills and implementation examples for private AI workflows.
-            </p>
-            <ul class="project-links">
-              <li><a href="https://github.com/aixisstudio/awesome-ai-agents">awesome-ai-agents</a></li>
-              <li><a href="https://github.com/aixisstudio/awesome-local-llm">awesome-local-llm</a></li>
-              <li><a href="https://github.com/aixisstudio/awesome-mcp-servers">awesome-mcp-servers</a></li>
-              <li><a href="https://github.com/aixisstudio/claude-skills">claude-skills</a></li>
-              <li><a href="https://github.com/aixisstudio/rag-resources">rag-resources</a></li>
-            </ul>
-          </article>
-
-          <article class="project-card">
-            <span class="project-index">03 / LEARNING</span>
-            <h3>Developer learning</h3>
-            <p>
-              Practical roadmaps, cheat sheets, interview preparation and free
-              resources for builders who prefer useful over voluminous.
-            </p>
-            <ul class="project-links">
-              <li><a href="https://github.com/aixisstudio/dev-resources">dev-resources</a></li>
-              <li><a href="https://github.com/aixisstudio/coding-cheatsheets">coding-cheatsheets</a></li>
-              <li><a href="https://github.com/aixisstudio/machine-learning-roadmap">machine-learning-roadmap</a></li>
-              <li><a href="https://github.com/aixisstudio/linux-commands">linux-commands</a></li>
-            </ul>
-          </article>
-
-          <article class="project-card">
-            <span class="project-index">04 / COMMUNITY</span>
-            <h3>First contribution sandboxes</h3>
-            <p>
-              Low-pressure repositories where newcomers can practice forks,
-              pull requests, issues and the social mechanics of open source.
-            </p>
-            <ul class="project-links">
-              <li><a href="https://github.com/aixisstudio/first-pull-request">first-pull-request</a></li>
-              <li><a href="https://github.com/aixisstudio/add-your-name">add-your-name</a></li>
-              <li><a href="https://github.com/aixisstudio/open-source-guide">open-source-guide</a></li>
-              <li><a href="https://github.com/aixisstudio/github-chess">github-chess</a></li>
-            </ul>
-          </article>
-
-          <article class="project-card">
-            <span class="project-index">05 / GITHUB CRAFT</span>
-            <h3>Profiles and README tooling</h3>
-            <p>
-              Badges, profile templates, animated widgets and achievement
-              documentation for making repository presentation sharper.
-            </p>
-            <ul class="project-links">
-              <li><a href="https://github.com/aixisstudio/readme-badges">readme-badges</a></li>
-              <li><a href="https://github.com/aixisstudio/github-profile-templates">github-profile-templates</a></li>
-              <li><a href="https://github.com/aixisstudio/animated-readme">animated-readme</a></li>
-              <li><a href="https://github.com/aixisstudio/github-achievements">github-achievements</a></li>
-            </ul>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="studio">
-      <div class="shell">
-        <div class="section-heading">
-          <h2>Built with restraint.</h2>
-          <p>
-            The studio's work is guided by a simple bar: software should be
-            understandable, resilient and respectful of the machine it runs on.
-          </p>
-        </div>
-        <div class="principles">
-          <article class="principle">
-            <div class="icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M12 3l7 4v5c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V7l7-4z"/>
-                <path d="M9 12l2 2 4-5"/>
-              </svg>
-            </div>
-            <h3>Privacy first</h3>
-            <p>Local data stays local. Transparency beats telemetry, and sensitive inspection should never require a cloud dependency.</p>
-          </article>
-          <article class="principle">
-            <div class="icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M4 17l6-6-6-6"/>
-                <path d="M12 19h8"/>
-              </svg>
-            </div>
-            <h3>Systems over demos</h3>
-            <p>Wiretap is built as operational software: capture, correlation, persistence, packaging and documentation are part of the product.</p>
-          </article>
-          <article class="principle">
-            <div class="icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M12 2v20"/>
-                <path d="M2 12h20"/>
-                <circle cx="12" cy="12" r="8"/>
-              </svg>
-            </div>
-            <h3>Open by default</h3>
-            <p>When a tool can help other builders, it is documented, licensed and published in the open instead of staying internal.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="shell">
-        <div class="cta">
-          <div class="cta-grid">
-            <div>
-              <h2>Start with Wiretap.</h2>
-              <p>
-                Star the project, read the documentation or install the latest
-                release. If you need a product built, aiXis Studio also designs
-                and ships web applications, SaaS platforms and AI agents.
-              </p>
-            </div>
-            <div class="hero-actions">
-              <a class="button button-primary" href="https://github.com/aixisstudio/Wiretap">Open the repository</a>
-              <a class="button button-secondary" href="https://www.aixis.fr">Work with aiXis</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+  <section>
+    <h2>Why these resources are different</h2>
+    <p class="sec-sub">Most awesome-lists are link graveyards. Ours are built to be used.</p>
+    <ul class="diff-list">
+      <li><b>Artifacts, not links.</b> Real rules files, real Claude skills, real prompts, runnable code. Copy-paste today.</li>
+      <li><b>Honesty columns.</b> Actual pricing, real limitations, licenses decoded. What vendors hide, we print.</li>
+      <li><b>Verified and dated.</b> Every list carries its verification date. Dead tools get removed, not collected.</li>
+      <li><b>Decision guides.</b> Matrices and flowcharts that tell you what to pick - not just what exists.</li>
+      <li><b>Self-maintaining.</b> Automation keeps links, versions and counts fresh while we sleep.</li>
+    </ul>
+  </section>
 
   <footer>
-    <div class="shell footer-inner">
-      <span>© 2026 aiXis Studio. Built fast, static and dependency-free.</span>
-      <div class="footer-links">
-        <a href="https://github.com/aixisstudio">GitHub</a>
-        <a href="https://github.com/aixisstudio/Wiretap">Wiretap</a>
-        <a href="https://www.aixis.fr">aixis.fr</a>
-      </div>
+    <div>
+      <a href="https://github.com/aixisstudio">GitHub</a>
+      <a href="https://x.com/aixis_studio">X</a>
+      <a href="https://www.aixis.fr">aixis.fr</a>
     </div>
+    <div class="mono">aiXis Studio - privacy-first, local-first</div>
   </footer>
+</main>
+
+<script>
+// Live network field - the Wiretap visual metaphor:
+// your machine, quiet connections in green, rare exfil bursts in red.
+(function () {
+  const cv = document.getElementById('net'), cx = cv.getContext('2d');
+  let W, H, nodes = [], packets = [];
+  function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  resize(); addEventListener('resize', resize);
+
+  const N = 26;
+  for (let i = 0; i < N; i++) nodes.push({
+    x: Math.random(), y: Math.random() * .8 + .1,
+    r: Math.random() * 1.6 + .8
+  });
+  const home = { x: .5, y: .42 };
+
+  function spawn() {
+    const n = nodes[Math.floor(Math.random() * nodes.length)];
+    packets.push({
+      x: home.x, y: home.y, tx: n.x, ty: n.y,
+      p: 0, sp: .002 + Math.random() * .004,
+      evil: Math.random() < .06
+    });
+  }
+
+  function frame() {
+    cx.clearRect(0, 0, W, H);
+    // faint links
+    cx.strokeStyle = 'rgba(60,90,120,.07)';
+    nodes.forEach(n => {
+      cx.beginPath(); cx.moveTo(home.x * W, home.y * H); cx.lineTo(n.x * W, n.y * H); cx.stroke();
+    });
+    // nodes
+    nodes.forEach(n => {
+      cx.fillStyle = 'rgba(110,140,175,.5)';
+      cx.beginPath(); cx.arc(n.x * W, n.y * H, n.r, 0, 7); cx.fill();
+    });
+    // home machine
+    cx.fillStyle = 'rgba(62,169,124,.9)';
+    cx.beginPath(); cx.arc(home.x * W, home.y * H, 4, 0, 7); cx.fill();
+    cx.strokeStyle = 'rgba(62,169,124,.25)';
+    cx.beginPath(); cx.arc(home.x * W, home.y * H, 10 + Math.sin(Date.now() / 500) * 3, 0, 7); cx.stroke();
+    // packets
+    if (Math.random() < .25) spawn();
+    packets = packets.filter(p => p.p < 1);
+    packets.forEach(p => {
+      p.p += p.sp;
+      const x = (p.x + (p.tx - p.x) * p.p) * W, y = (p.y + (p.ty - p.y) * p.p) * H;
+      cx.fillStyle = p.evil ? 'rgba(224,85,85,.95)' : 'rgba(62,169,124,.8)';
+      cx.beginPath(); cx.arc(x, y, p.evil ? 2.2 : 1.4, 0, 7); cx.fill();
+    });
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// Live GitHub stats
+fetch('https://api.github.com/users/aixisstudio/repos?per_page=100')
+  .then(r => r.json())
+  .then(rs => {
+    const stars = rs.reduce((a, r) => a + r.stargazers_count, 0);
+    const own = rs.filter(r => !r.fork).length;
+    anim('s-stars', stars); anim('s-repos', own);
+  }).catch(() => {});
+function anim(id, target) {
+  const el = document.getElementById(id); let v = 0;
+  const step = Math.max(1, Math.ceil(target / 40));
+  const t = setInterval(() => {
+    v = Math.min(target, v + step);
+    el.textContent = v.toLocaleString();
+    if (v >= target) clearInterval(t);
+  }, 30);
+}
+</script>
 </body>
 </html>
