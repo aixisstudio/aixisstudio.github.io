@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>aiXis Studio - software that watches what leaves your machine</title>
-<meta name="description" content="aiXis Studio: the independent software studio behind Wiretap, the open-source firewall that knows whether you were there when data left. Privacy-first tools, deep resources, real artifacts.">
+<title>aiXis Studio - the firewall that knows whether you were there</title>
+<meta name="description" content="aiXis Studio: the independent software studio behind Wiretap - the open-source firewall that knows whether you were there when data left. Local-first, zero telemetry.">
 <link rel="icon" href="https://raw.githubusercontent.com/aixisstudio/Wiretap/main/icon.png">
 <style>
   :root {
-    --bg: #050608; --panel: #0b0e12; --line: #1a2230; --text: #c9d4e3;
-    --dim: #5b6b82; --accent: #3ea97c; --accent-glow: rgba(62,169,124,.35);
+    --bg: #050608; --panel: rgba(11,14,18,.85); --line: #1a2230; --text: #c9d4e3;
+    --dim: #5b6b82; --bright: #eef3fa; --accent: #3ea97c; --glow: rgba(62,169,124,.35);
     --red: #e05555; --mono: "SF Mono", ui-monospace, Menlo, monospace;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -17,60 +17,75 @@
   body {
     background: var(--bg); color: var(--text);
     font-family: -apple-system, "Segoe UI", Inter, sans-serif;
-    line-height: 1.6; overflow-x: hidden;
+    line-height: 1.65; overflow-x: hidden;
   }
-  #net { position: fixed; inset: 0; z-index: 0; opacity: .55; }
+  #net { position: fixed; inset: 0; z-index: 0; opacity: .5; }
   .veil { position: fixed; inset: 0; z-index: 1;
-    background: radial-gradient(ellipse at 50% 35%, transparent 0%, rgba(5,6,8,.82) 75%);
+    background: radial-gradient(ellipse at 50% 30%, transparent 0%, rgba(5,6,8,.88) 72%);
     pointer-events: none; }
-  main { position: relative; z-index: 2; max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+  main { position: relative; z-index: 2; max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 
-  nav { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; }
-  .brand { font-family: var(--mono); font-size: 15px; letter-spacing: .12em; color: var(--text); text-decoration: none; }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 26px 0; }
+  .brand { font-family: var(--mono); font-size: 15px; letter-spacing: .14em; color: var(--bright); text-decoration: none; }
   .brand b { color: var(--accent); }
   nav .links a { color: var(--dim); text-decoration: none; margin-left: 22px; font-size: 14px; transition: color .2s; }
-  nav .links a:hover { color: var(--text); }
+  nav .links a:hover { color: var(--bright); }
 
-  header { padding: 90px 0 70px; max-width: 800px; }
-  .kicker { font-family: var(--mono); color: var(--accent); font-size: 13px; letter-spacing: .2em; text-transform: uppercase; }
-  h1 { font-size: clamp(34px, 5.4vw, 58px); line-height: 1.12; font-weight: 700; color: #eef3fa; margin: 18px 0 20px; letter-spacing: -.02em; }
-  h1 em { font-style: normal; color: var(--accent); }
-  .sub { font-size: 18px; color: var(--dim); max-width: 640px; }
-  .cta-row { margin-top: 34px; display: flex; gap: 14px; flex-wrap: wrap; }
-  .btn { font-family: var(--mono); font-size: 14px; padding: 12px 22px; border-radius: 6px; text-decoration: none; transition: all .2s; }
-  .btn-primary { background: var(--accent); color: #04120b; font-weight: 600; box-shadow: 0 0 24px var(--accent-glow); }
-  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 32px var(--accent-glow); }
+  header { padding: 84px 0 56px; max-width: 860px; }
+  .kicker { font-family: var(--mono); color: var(--accent); font-size: 12.5px; letter-spacing: .24em; text-transform: uppercase; }
+  h1 { font-size: clamp(36px, 5.8vw, 64px); line-height: 1.08; font-weight: 700; color: var(--bright); margin: 20px 0 22px; letter-spacing: -.025em; }
+  h1 em { font-style: normal; color: var(--accent); text-shadow: 0 0 30px var(--glow); }
+  .sub { font-size: 18px; color: var(--dim); max-width: 620px; }
+  .cta-row { margin-top: 36px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn { font-family: var(--mono); font-size: 14px; padding: 13px 24px; border-radius: 6px; text-decoration: none; transition: all .2s; }
+  .btn-primary { background: var(--accent); color: #04120b; font-weight: 600; box-shadow: 0 0 26px var(--glow); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 36px var(--glow); }
   .btn-ghost { border: 1px solid var(--line); color: var(--text); }
   .btn-ghost:hover { border-color: var(--accent); }
 
-  .stats { display: flex; gap: 34px; flex-wrap: wrap; margin-top: 52px; font-family: var(--mono); }
-  .stat .num { font-size: 26px; color: #eef3fa; font-weight: 600; }
-  .stat .lbl { font-size: 12px; color: var(--dim); letter-spacing: .08em; text-transform: uppercase; }
+  .stats { display: flex; gap: 40px; flex-wrap: wrap; margin-top: 56px; font-family: var(--mono); }
+  .stat .num { font-size: 28px; color: var(--bright); font-weight: 600; }
+  .stat .num.green { color: var(--accent); }
+  .stat .lbl { font-size: 11.5px; color: var(--dim); letter-spacing: .1em; text-transform: uppercase; }
 
-  section { padding: 64px 0; }
-  h2 { font-size: 26px; color: #eef3fa; margin-bottom: 8px; letter-spacing: -.01em; }
-  .sec-sub { color: var(--dim); margin-bottom: 34px; max-width: 620px; }
+  section { padding: 60px 0; }
+  h2 { font-size: 27px; color: var(--bright); margin-bottom: 8px; letter-spacing: -.015em; }
+  .sec-sub { color: var(--dim); margin-bottom: 32px; max-width: 640px; }
 
-  .question { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent);
-    border-radius: 8px; padding: 26px 30px; font-size: 19px; color: #e6edf6; margin: 34px 0; }
-  .question .q-dim { color: var(--dim); font-size: 15px; display: block; margin-top: 8px; }
+  /* presence comparison - the signature visual */
+  .presence { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 30px 0; }
+  .scene { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 24px 26px; }
+  .scene .time { font-family: var(--mono); font-size: 12px; color: var(--dim); letter-spacing: .1em; }
+  .scene .flow { font-family: var(--mono); font-size: 14px; margin: 14px 0 10px; color: var(--text); }
+  .scene .verdict { font-family: var(--mono); font-size: 13px; padding: 6px 12px; border-radius: 5px; display: inline-block; }
+  .scene.ok .verdict { color: var(--accent); border: 1px solid var(--accent); }
+  .scene.bad { border-color: rgba(224,85,85,.4); }
+  .scene.bad .verdict { color: var(--red); border: 1px solid var(--red); }
+  .scene .why { font-size: 13.5px; color: var(--dim); margin-top: 12px; }
+  @media (max-width: 700px) { .presence { grid-template-columns: 1fr; } }
 
-  .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 26px; }
-  .feat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; }
+  .shot-wrap { margin: 36px 0 8px; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--line); box-shadow: 0 0 60px rgba(62,169,124,.12), 0 20px 60px rgba(0,0,0,.6); }
+  .shot-wrap img { width: 100%; display: block; }
+  .shot-cap { font-family: var(--mono); font-size: 12px; color: var(--dim); padding: 12px 4px 0; }
+
+  .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 28px; }
+  .feat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; transition: border-color .2s; }
+  .feat:hover { border-color: rgba(62,169,124,.45); }
   .feat .t { font-family: var(--mono); font-size: 13px; color: var(--accent); margin-bottom: 6px; }
-  .feat .d { font-size: 14px; color: var(--dim); }
+  .feat .d { font-size: 13.5px; color: var(--dim); }
 
   .intent-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
   .intent { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
     padding: 20px 22px; text-decoration: none; transition: all .2s; }
   .intent:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .intent .want { color: #e6edf6; font-size: 15px; font-weight: 600; margin-bottom: 5px; }
-  .intent .where { color: var(--dim); font-size: 13px; font-family: var(--mono); }
+  .intent .want { color: var(--bright); font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+  .intent .where { color: var(--dim); font-size: 12.5px; font-family: var(--mono); }
 
   .diff-list { list-style: none; margin-top: 10px; }
   .diff-list li { padding: 14px 0 14px 30px; border-bottom: 1px solid var(--line); position: relative; font-size: 15px; }
   .diff-list li::before { content: "»"; position: absolute; left: 4px; color: var(--accent); font-family: var(--mono); }
-  .diff-list b { color: #e6edf6; }
+  .diff-list b { color: var(--bright); }
 
   footer { border-top: 1px solid var(--line); padding: 40px 0 60px; margin-top: 40px;
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; color: var(--dim); font-size: 14px; }
@@ -98,30 +113,44 @@
     <p class="sub">We build privacy-first, local-first software - and we give away deep resources: real artifacts, honest comparisons, working code. No link graveyards.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="https://github.com/aixisstudio/Wiretap">Wiretap on GitHub</a>
-      <a class="btn btn-ghost" href="#ecosystem">Explore the ecosystem</a>
+      <a class="btn btn-ghost" href="#wiretap">See what it sees</a>
     </div>
     <div class="stats" id="stats">
       <div class="stat"><div class="num" id="s-stars">-</div><div class="lbl">GitHub stars</div></div>
       <div class="stat"><div class="num" id="s-repos">-</div><div class="lbl">Open-source repos</div></div>
       <div class="stat"><div class="num">423</div><div class="lbl">Tests green x3 OS</div></div>
-      <div class="stat"><div class="num">0</div><div class="lbl">Bytes of telemetry</div></div>
+      <div class="stat"><div class="num green">0</div><div class="lbl">Bytes of telemetry</div></div>
     </div>
   </header>
 
-  <section>
-    <h2>Wiretap</h2>
-    <p class="sec-sub">The open-source firewall that correlates exfiltration with your physical presence. Local-first, zero telemetry, AGPL-3.0.</p>
-    <div class="question">
-      Your machine talks while you sleep. Wiretap knows the difference between sync and theft.
-      <span class="q-dim">Presence-correlated exfiltration detection. Tamper-evident forensic chain. Kill-chain autoresponse.</span>
+  <section id="wiretap">
+    <h2>Presence-correlated exfiltration</h2>
+    <p class="sec-sub">The signature detection nobody else has. Same bytes, same destination - opposite verdicts.</p>
+    <div class="presence">
+      <div class="scene ok">
+        <div class="time">2:14 PM - keys moving</div>
+        <div class="flow">5 MB -> ai-provider.com:443</div>
+        <div class="verdict">benign - you, in your IDE</div>
+        <div class="why">Input events active. Outbound volume matches your editor's assistant.</div>
+      </div>
+      <div class="scene bad">
+        <div class="time">3:47 AM - idle six hours</div>
+        <div class="flow">5 MB -> ai-provider.com:443</div>
+        <div class="verdict">UNATTENDED_EXFIL</div>
+        <div class="why">No input for hours. Something else is acting in your name.</div>
+      </div>
     </div>
+    <div class="shot-wrap">
+      <img src="assets/wiretap-graph.png" alt="Wiretap live force graph - machine at the center, LAN inside the perimeter, the world outside" loading="lazy">
+    </div>
+    <div class="shot-cap">the live graph - your machine at the center, LAN inside the perimeter, every external host outside (demo mode, synthetic traffic)</div>
     <div class="feat-grid">
-      <div class="feat"><div class="t">presence-correlation</div><div class="d">Exfiltration weighted by whether you were physically at the machine when data left.</div></div>
-      <div class="feat"><div class="t">flow-dna</div><div class="d">Behavioral fingerprints of every connection - timing, size, rhythm.</div></div>
-      <div class="feat"><div class="t">blast-radius</div><div class="d">When something bad runs, see everything it touched.</div></div>
-      <div class="feat"><div class="t">time-travel</div><div class="d">Diff your machine's network behavior across time.</div></div>
-      <div class="feat"><div class="t">forensic-chain</div><div class="d">Tamper-evident evidence, court-grade chain of custody.</div></div>
-      <div class="feat"><div class="t">/ask</div><div class="d">Natural language queries against your own network history.</div></div>
+      <div class="feat"><div class="t">flow-dna</div><div class="d">Per-process network metabolism. A compromised app keeps its name but changes its rhythm.</div></div>
+      <div class="feat"><div class="t">blast-radius</div><div class="d">Every critical alert carries its computed impact. Triage in one sentence.</div></div>
+      <div class="feat"><div class="t">time-travel</div><div class="d">What changed on this machine since Tuesday? Answered in milliseconds.</div></div>
+      <div class="feat"><div class="t">forensic-chain</div><div class="d">Alerts hash-chained. Deleting them breaks the chain - deletion becomes evidence.</div></div>
+      <div class="feat"><div class="t">secrets-watch</div><div class="d">Your API keys flagged when they cross the wire. Values never leave RAM.</div></div>
+      <div class="feat"><div class="t">mcp-audit</div><div class="d">Risk audit of every MCP server in your AI tool configs. The new attack surface.</div></div>
     </div>
   </section>
 
@@ -148,7 +177,7 @@
       <li><b>Artifacts, not links.</b> Real rules files, real Claude skills, real prompts, runnable code. Copy-paste today.</li>
       <li><b>Honesty columns.</b> Actual pricing, real limitations, licenses decoded. What vendors hide, we print.</li>
       <li><b>Verified and dated.</b> Every list carries its verification date. Dead tools get removed, not collected.</li>
-      <li><b>Decision guides.</b> Matrices and flowcharts that tell you what to pick - not just what exists.</li>
+      <li><b>Tested code.</b> Our security repos ship with tests we actually ran - including the proof of their own limits.</li>
       <li><b>Self-maintaining.</b> Automation keeps links, versions and counts fresh while we sleep.</li>
     </ul>
   </section>
@@ -164,48 +193,27 @@
 </main>
 
 <script>
-// Live network field - the Wiretap visual metaphor:
-// your machine, quiet connections in green, rare exfil bursts in red.
 (function () {
   const cv = document.getElementById('net'), cx = cv.getContext('2d');
   let W, H, nodes = [], packets = [];
   function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
   resize(); addEventListener('resize', resize);
-
   const N = 26;
-  for (let i = 0; i < N; i++) nodes.push({
-    x: Math.random(), y: Math.random() * .8 + .1,
-    r: Math.random() * 1.6 + .8
-  });
+  for (let i = 0; i < N; i++) nodes.push({ x: Math.random(), y: Math.random() * .8 + .1, r: Math.random() * 1.6 + .8 });
   const home = { x: .5, y: .42 };
-
   function spawn() {
     const n = nodes[Math.floor(Math.random() * nodes.length)];
-    packets.push({
-      x: home.x, y: home.y, tx: n.x, ty: n.y,
-      p: 0, sp: .002 + Math.random() * .004,
-      evil: Math.random() < .06
-    });
+    packets.push({ x: home.x, y: home.y, tx: n.x, ty: n.y, p: 0, sp: .002 + Math.random() * .004, evil: Math.random() < .06 });
   }
-
   function frame() {
     cx.clearRect(0, 0, W, H);
-    // faint links
     cx.strokeStyle = 'rgba(60,90,120,.07)';
-    nodes.forEach(n => {
-      cx.beginPath(); cx.moveTo(home.x * W, home.y * H); cx.lineTo(n.x * W, n.y * H); cx.stroke();
-    });
-    // nodes
-    nodes.forEach(n => {
-      cx.fillStyle = 'rgba(110,140,175,.5)';
-      cx.beginPath(); cx.arc(n.x * W, n.y * H, n.r, 0, 7); cx.fill();
-    });
-    // home machine
+    nodes.forEach(n => { cx.beginPath(); cx.moveTo(home.x * W, home.y * H); cx.lineTo(n.x * W, n.y * H); cx.stroke(); });
+    nodes.forEach(n => { cx.fillStyle = 'rgba(110,140,175,.5)'; cx.beginPath(); cx.arc(n.x * W, n.y * H, n.r, 0, 7); cx.fill(); });
     cx.fillStyle = 'rgba(62,169,124,.9)';
     cx.beginPath(); cx.arc(home.x * W, home.y * H, 4, 0, 7); cx.fill();
     cx.strokeStyle = 'rgba(62,169,124,.25)';
     cx.beginPath(); cx.arc(home.x * W, home.y * H, 10 + Math.sin(Date.now() / 500) * 3, 0, 7); cx.stroke();
-    // packets
     if (Math.random() < .25) spawn();
     packets = packets.filter(p => p.p < 1);
     packets.forEach(p => {
@@ -218,23 +226,16 @@
   }
   frame();
 })();
-
-// Live GitHub stats
 fetch('https://api.github.com/users/aixisstudio/repos?per_page=100')
   .then(r => r.json())
   .then(rs => {
-    const stars = rs.reduce((a, r) => a + r.stargazers_count, 0);
-    const own = rs.filter(r => !r.fork).length;
-    anim('s-stars', stars); anim('s-repos', own);
+    anim('s-stars', rs.reduce((a, r) => a + r.stargazers_count, 0));
+    anim('s-repos', rs.filter(r => !r.fork).length);
   }).catch(() => {});
 function anim(id, target) {
   const el = document.getElementById(id); let v = 0;
   const step = Math.max(1, Math.ceil(target / 40));
-  const t = setInterval(() => {
-    v = Math.min(target, v + step);
-    el.textContent = v.toLocaleString();
-    if (v >= target) clearInterval(t);
-  }, 30);
+  const t = setInterval(() => { v = Math.min(target, v + step); el.textContent = v.toLocaleString(); if (v >= target) clearInterval(t); }, 30);
 }
 </script>
 </body>
