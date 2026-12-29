@@ -118,7 +118,7 @@
     <div class="stats" id="stats">
       <div class="stat"><div class="num" id="s-stars">-</div><div class="lbl">GitHub stars</div></div>
       <div class="stat"><div class="num" id="s-repos">-</div><div class="lbl">Open-source repos</div></div>
-      <div class="stat"><div class="num">423</div><div class="lbl">Tests green x3 OS</div></div>
+      <div class="stat"><div class="num" id="s-tests">458</div><div class="lbl">Tests green x3 OS</div></div>
       <div class="stat"><div class="num green">0</div><div class="lbl">Bytes of telemetry</div></div>
     </div>
   </header>
@@ -232,6 +232,15 @@ fetch('https://api.github.com/users/aixisstudio/repos?per_page=100')
     anim('s-stars', rs.reduce((a, r) => a + r.stargazers_count, 0));
     anim('s-repos', rs.filter(r => !r.fork).length);
   }).catch(() => {});
+// Live test count: CI publishes badges/tests.json on every tag; fall back
+// to the README badge label, which the same job keeps in sync.
+fetch('https://raw.githubusercontent.com/aixisstudio/Wiretap/main/badges/tests.json')
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(j => { const n = parseInt(j.message, 10); if (n > 0) anim('s-tests', n); })
+  .catch(() => fetch('https://raw.githubusercontent.com/aixisstudio/Wiretap/main/README.md')
+    .then(r => r.text())
+    .then(t => { const m = t.match(/label=(\d+)%20tests/); if (m) anim('s-tests', +m[1]); })
+    .catch(() => {}));
 function anim(id, target) {
   const el = document.getElementById(id); let v = 0;
   const step = Math.max(1, Math.ceil(target / 40));
